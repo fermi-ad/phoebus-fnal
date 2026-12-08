@@ -1,0 +1,44 @@
+name: Build alarm-config-logger
+
+# Lives alone on its own branch. Every push to that branch builds the jar
+# from the public Phoebus repo. Nothing else in this repo is touched.
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  # Change to the Phoebus tag that matches your alarm server jar, then push.
+  PHOEBUS_REF: master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Phoebus
+        uses: actions/checkout@v4
+        with:
+          repository: ControlSystemStudio/phoebus
+          ref: ${{ env.PHOEBUS_REF }}
+
+      - name: Read required JDK version from pom.xml
+        id: jdk
+        run: |
+          v=$(grep -oPm1 '(?<=<maven.compiler.source>)[0-9]+' pom.xml || true)
+          echo "version=${v:-21}" >> "$GITHUB_OUTPUT"
+          echo "Using JDK ${v:-21}"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.jdk.outputs.version }}
+          cache: maven
+
+      - name: Build alarm-config-logger
+        run: mvn -B -pl services/alarm-config-logger -am -DskipTests clean install
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: alarm-config-logger-${{ env.PHOEBUS_REF }}
+          path: services/alarm-config-logger/target/service-alarm-config-logger-*.jar
