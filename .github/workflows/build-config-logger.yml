@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  # Change to the Phoebus tag that matches your alarm server jar, then push.
-  PHOEBUS_REF: master
+  PHOEBUS_REF: v5.0.2
 
 jobs:
   build:
