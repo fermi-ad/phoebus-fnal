@@ -81,7 +81,7 @@ public class SettingEnableService
 
         // Enable widgets immediately — don't wait for DPM call to succeed
         enabled = true;
-        WritablePVWidget.setGlobalWriteEnabled(true);
+        applyGlobalWriteEnabled(true);
 
         if (durationMinutes == DURATION_FOREVER)
         {
@@ -148,11 +148,10 @@ public class SettingEnableService
         expiresAt = -1L;
 
         // Property listener updates JavaFX nodes — must run on FX thread.
-        // disableInternal() may be called from the scheduler thread (timer expiry),
-        // so always marshal onto the FX thread here.
-        Platform.runLater(() -> {
-            WritablePVWidget.setGlobalWriteEnabled(false);
+        // disableInternal() may be called from the scheduler thread (timer expiry).
+        applyGlobalWriteEnabled(false);
 
+        Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Enable Settings");
             alert.setHeaderText("Settings disabled");
@@ -160,6 +159,19 @@ public class SettingEnableService
                     + "All writable widgets are now locked.");
             alert.show();
         });
+    }
+
+    /** Apply the global widget gate from the JavaFX application thread. */
+    private void applyGlobalWriteEnabled(final boolean enabled)
+    {
+        if (Platform.isFxApplicationThread())
+        {
+            WritablePVWidget.setGlobalWriteEnabled(enabled);
+        }
+        else
+        {
+            Platform.runLater(() -> WritablePVWidget.setGlobalWriteEnabled(enabled));
+        }
     }
 
     private void cancelExpiryTask()
