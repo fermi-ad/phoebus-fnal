@@ -61,7 +61,7 @@ import org.phoebus.ui.dialog.ExceptionDetailsErrorDialog;
 public class ACsys_PVConn implements DPMDataHandler
 {
   // Don't connect to DPM unless someone asks
-  protected static ACsys_PVConn instance = null; 
+  protected static volatile ACsys_PVConn instance = null; 
 
   protected final static Logger logger =
       Logger.getLogger(ACsys_PVConn.class.getPackage().getName()); ;
@@ -103,10 +103,27 @@ public class ACsys_PVConn implements DPMDataHandler
   private static final AtomicBoolean connectionEstablished = new AtomicBoolean(false);
   private static final AtomicBoolean connectionUnavailableNotified = new AtomicBoolean(false);
 
+  private static ACsys_PVConn getInstance()
+  {
+    ACsys_PVConn conn = instance;
+    if ( conn == null )
+    {
+      synchronized ( ACsys_PVConn.class )
+      {
+        conn = instance;
+        if ( conn == null )
+        {
+          conn = new ACsys_PVConn();
+          instance = conn;
+        }
+      }
+    }
+    return conn;
+  }
+
   public static void addListenerRequest(String requestName, ACsys_PV pv)
   {
-    if ( instance == null ) { instance = new ACsys_PVConn();}
-    instance.addRequest(requestName,pv);
+    getInstance().addRequest(requestName,pv);
   }
 
   public static void removeListenerRequest(ACsys_PV pv)
@@ -116,12 +133,17 @@ public class ACsys_PVConn implements DPMDataHandler
 
   public static void newValue(ACsys_PV pv, final Object newValue)
   {
-    if ( instance == null ) { instance = new ACsys_PVConn();}
-    instance.applySetting(pv,newValue);
+    getInstance().applySetting(pv,newValue);
   }
 
   public void applySetting(ACsys_PV pvInput, final Object newValue)
   {
+    if ( dpmList == null )
+    {
+      logger.log(Level.WARNING,"Cannot apply setting for "+pvInput.fullName+": no ACsys DPM connection");
+      return;
+    }
+
     ArrayList<ACsys_PV> pvList = requestsByIndex.get(pvInput.dpmIndex);
     pvList.forEach( (pv)->
     {    
@@ -183,7 +205,7 @@ public class ACsys_PVConn implements DPMDataHandler
       if ( pvListByIndex.size() <= 0 )
       {
 	requestsByIndex.remove(pv.dpmIndex);
-	dpmList.removeRequest(pv.dpmIndex);
+	if ( dpmList != null ) { dpmList.removeRequest(pv.dpmIndex); }
 	logger.log(Level.FINE,"Removed device "+pv.fullName+
 		   " "+pv.dpmIndex+" from requestByIndex");
       }
@@ -205,6 +227,12 @@ public class ACsys_PVConn implements DPMDataHandler
 
   protected void addRequest(String requestName, ACsys_PV pv)
   {
+    if ( dpmList == null )
+    {
+      logger.log(Level.WARNING,"Cannot add ACsys request '"+requestName+"': no DPM connection");
+      return;
+    }
+
     // With scalar requests, there should only be one ACsys_PV per ArrayList
     // For vector/array requests, there could be many ACsys_PV objects
     //   per Array list, each with a unique array index
@@ -301,7 +329,7 @@ public class ACsys_PVConn implements DPMDataHandler
 
   public static void stop() 
   {
-    if ( instance != null ) 
+    if ( instance != null && instance.dpmList != null )
     { 
       try { instance.dpmList.stop();}
       catch ( Exception e ) 
@@ -313,8 +341,16 @@ public class ACsys_PVConn implements DPMDataHandler
 
   public static void enableSettings(String role) throws Exception 
   {
-    instance.settingsRole = role;
-    instance.dpmList.enableSettings();
+    ACsys_PVConn conn = getInstance();
+    if ( conn.dpmList == null )
+    {
+      throw new IllegalStateException(
+          "Cannot enable ACSys settings: no connection to DPM server '" +
+          conn.dpmServer + "' was established");
+    }
+
+    conn.settingsRole = role;
+    conn.dpmList.enableSettings();
   }
 
   @Override
