@@ -101,6 +101,12 @@ public class WritablePVWidget extends PVWidget
         return globalWriteEnabled;
     }
 
+    /** Reapply the current gate to widgets that were created after a gate change. */
+    public static void resyncGlobalWriteEnabled()
+    {
+        setGlobalWriteEnabled(globalWriteEnabled);
+    }
+
     // -----------------------------------------------------------------------
 
     /** Whether the connected PV itself is writable (independent of global flag). */

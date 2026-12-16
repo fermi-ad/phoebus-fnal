@@ -82,6 +82,10 @@ public class SettingEnableService
         // Enable widgets immediately — don't wait for DPM call to succeed
         enabled = true;
         applyGlobalWriteEnabled(true);
+        Platform.runLater(() -> {
+            WritablePVWidget.resyncGlobalWriteEnabled();
+            Platform.runLater(WritablePVWidget::resyncGlobalWriteEnabled);
+        });
 
         if (durationMinutes == DURATION_FOREVER)
         {
@@ -102,6 +106,7 @@ public class SettingEnableService
             {
                 ACsys_PVConn.enableSettings(role);
                 logger.log(Level.INFO, "ACSys settings enabled with role: " + role);
+                Platform.runLater(WritablePVWidget::resyncGlobalWriteEnabled);
             }
             catch (Exception e)
             {
