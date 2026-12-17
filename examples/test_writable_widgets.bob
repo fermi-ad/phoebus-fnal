@@ -22,7 +22,7 @@
   </widget>
   <widget type="label" version="2.0.0">
     <name>Hint</name>
-    <text>Use "Enable Setting" button (toolbar) to enable/disable the gated widgets below. loc:// PVs are always writable.</text>
+    <text>Use "Enable Setting" button (toolbar) to enable/disable all writable widgets below.</text>
     <x>10</x>
     <y>42</y>
     <width>680</width>
@@ -300,7 +300,7 @@
   </widget>
   <widget type="label" version="2.0.0">
     <name>LocHeader</name>
-    <text>loc:// PV Test — always writable (no Enable Setting needed)</text>
+    <text>loc:// PV Test — also controlled by the Enable Setting gate</text>
     <x>10</x>
     <y>510</y>
     <width>680</width>
@@ -401,10 +401,10 @@
   <widget type="label" version="2.0.0">
     <name>Instructions</name>
     <text>HOW TO TEST:
-1. loc:// Text Entry above should be ENABLED immediately on startup (no Enable Setting needed).
-2. All other widgets (acsys://, ca://, etc.) start DISABLED — including the Table below.
-3. Click "Enable Setting" in the toolbar, pick a duration → gated widgets (+ Table) enable.
-4. Wait for the timer to expire → gated widgets disable; loc:// entry stays writable.</text>
+1. All writable widgets should start DISABLED, including loc:// widgets and the Table.
+2. Click "Enable Setting" in the toolbar and select a duration; every writable widget should enable.
+3. Switch through every tab, then wait for expiration or choose Disable; all widgets should lock.
+4. loc:// widgets prove the global gate works even for simulated/local PVs.</text>
     <x>10</x>
     <y>760</y>
     <width>680</width>
