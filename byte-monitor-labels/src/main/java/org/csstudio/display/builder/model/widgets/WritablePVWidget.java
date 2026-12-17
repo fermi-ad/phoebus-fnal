@@ -75,10 +75,6 @@ public class WritablePVWidget extends PVWidget
             final WidgetProperty<Boolean> prop = widget.pv_writable;
             if (prop != null)
             {
-                // Local/simulated PVs are not subject to the global write gate
-                final String pvName = widget.propPVName().getValue();
-                if (pvName.startsWith("loc://") || pvName.startsWith("sim://"))
-                    return false;
                 // Raise applyingGlobal so the listener does NOT overwrite pvActuallyWritable
                 widget.applyingGlobal = true;
                 try { prop.setValue(enabled && widget.pvActuallyWritable); }
@@ -99,6 +95,12 @@ public class WritablePVWidget extends PVWidget
     public static boolean isGlobalWriteEnabled()
     {
         return globalWriteEnabled;
+    }
+
+    /** Reapply the current gate to widgets that were created after a gate change. */
+    public static void resyncGlobalWriteEnabled()
+    {
+        setGlobalWriteEnabled(globalWriteEnabled);
     }
 
     // -----------------------------------------------------------------------
@@ -143,10 +145,6 @@ public class WritablePVWidget extends PVWidget
             if (applyingGlobal) return;   // setGlobalWriteEnabled driving — don't touch pvActuallyWritable
             final boolean want = Boolean.TRUE.equals(runtimeWants);
             pvActuallyWritable = want;         // remember PV's true writability
-            // Local/simulated PVs bypass the global gate — always pass through
-            final String pvName = propPVName().getValue();
-            if (pvName.startsWith("loc://") || pvName.startsWith("sim://"))
-                return;
             final boolean effective = want && globalWriteEnabled;
             if (effective != want)
             {

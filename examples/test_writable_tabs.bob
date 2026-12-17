@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<display version="2.0.0">
+  <name>Test Writable Tabs</name>
+  <width>720</width>
+  <height>890</height>
+  <widget type="navtabs" version="2.0.0">
+    <name>Writable Widget Tabs</name>
+    <tabs>
+      <tab>
+        <name>Tab 1</name>
+        <file>test_writable_widgets.bob</file>
+        <macros>
+          <tab>1</tab>
+        </macros>
+        <group_name></group_name>
+      </tab>
+      <tab>
+        <name>Tab 2</name>
+        <file>test_writable_widgets.bob</file>
+        <macros>
+          <tab>2</tab>
+        </macros>
+        <group_name></group_name>
+      </tab>
+      <tab>
+        <name>Tab 3</name>
+        <file>test_writable_widgets.bob</file>
+        <macros>
+          <tab>3</tab>
+        </macros>
+        <group_name></group_name>
+      </tab>
+      <tab>
+        <name>Tab 4</name>
+        <file>test_writable_widgets.bob</file>
+        <macros>
+          <tab>4</tab>
+        </macros>
+        <group_name></group_name>
+      </tab>
+      <tab>
+        <name>Tab 5</name>
+        <file>test_writable_widgets.bob</file>
+        <macros>
+          <tab>5</tab>
+        </macros>
+        <group_name></group_name>
+      </tab>
+      <tab>
+        <name>Tab 6</name>
+        <file>test_writable_widgets.bob</file>
+        <macros>
+          <tab>6</tab>
+        </macros>
+        <group_name></group_name>
+      </tab>
+    </tabs>
+    <width>720</width>
+    <height>890</height>
+    <direction>0</direction>
+    <tab_width>100</tab_width>
+  </widget>
+</display>
